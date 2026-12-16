@@ -1,0 +1,525 @@
+openapi: 3.0.3
+info:
+  title: Gatekeeper API
+  description: Authentication, user, group, and permission management.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: Authentication
+  - name: Users
+  - name: Groups
+  - name: Permissions
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Credentials"
+      responses:
+        "201":
+          description: Authenticated
+          x-alpha-cookie-support: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: authentication_service
+      x-alpha-service-method: login
+      x-alpha-request-factory: true
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [Authentication]
+      responses:
+        "200":
+          description: Logged out
+          x-alpha-cookie-support: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: authentication_service
+      x-alpha-service-method: logout
+      x-alpha-service-additional-parameters:
+        - refresh_token
+      security:
+        - bearerAuth: []
+  /auth/verify:
+    get:
+      operationId: verify
+      tags: [Authentication]
+      responses:
+        "200":
+          description: Verified identity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: authentication_service
+      x-alpha-service-method: verify
+      x-alpha-service-additional-parameters:
+        - auth_token
+      security:
+        - bearerAuth: []
+  /auth/password:
+    patch:
+      operationId: updatePassword
+      tags: [Authentication]
+      requestBody:
+        required: true
+        x-codegen-request-body-name: update_credentials
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordCredentialsUpdate"
+      responses:
+        "204":
+          description: Password changed
+      x-alpha-service-name: authentication_service
+      x-alpha-service-method: update_password
+      x-alpha-request-factory: true
+      security:
+        - bearerAuth: []
+  /users:
+    get:
+      operationId: getUsers
+      tags: [Users]
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: get_users
+      security:
+        - bearerAuth: []
+    post:
+      operationId: addUser
+      tags: [Users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: add_user
+      x-alpha-request-factory: true
+      security:
+        - bearerAuth: []
+  /users/{user_id}:
+    parameters:
+      - $ref: "#/components/parameters/user_id"
+    get:
+      operationId: getUser
+      tags: [Users]
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: get_user
+      security:
+        - bearerAuth: []
+    put:
+      operationId: updateUser
+      tags: [Users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: update_user
+      x-alpha-request-factory: true
+      security:
+        - bearerAuth: []
+    patch:
+      operationId: patchUser
+      tags: [Users]
+      requestBody:
+        required: true
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: "#/components/schemas/JsonPatch"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: patch_user
+      x-alpha-request-factory: true
+      security:
+        - bearerAuth: []
+    delete:
+      operationId: removeUser
+      tags: [Users]
+      responses:
+        "204":
+          description: User removed
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: remove_user
+      security:
+        - bearerAuth: []
+  /groups:
+    get:
+      operationId: getGroups
+      tags: [Groups]
+      responses:
+        "200":
+          description: Groups
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: get_groups
+      security:
+        - bearerAuth: []
+    post:
+      operationId: addGroup
+      tags: [Groups]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Group"
+      responses:
+        "201":
+          description: Group created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: add_group
+      x-alpha-request-factory: true
+      security:
+        - bearerAuth: []
+  /groups/{group_id}:
+    parameters:
+      - $ref: "#/components/parameters/group_id"
+    get:
+      operationId: getGroup
+      tags: [Groups]
+      responses:
+        "200":
+          description: Group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: get_group
+      security:
+        - bearerAuth: []
+    put:
+      operationId: updateGroup
+      tags: [Groups]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Group"
+      responses:
+        "200":
+          description: Group updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: update_group
+      x-alpha-request-factory: true
+      security:
+        - bearerAuth: []
+    patch:
+      operationId: patchGroup
+      tags: [Groups]
+      requestBody:
+        required: true
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: "#/components/schemas/JsonPatch"
+      responses:
+        "200":
+          description: Group updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: patch_group
+      x-alpha-request-factory: true
+      security:
+        - bearerAuth: []
+    delete:
+      operationId: removeGroup
+      tags: [Groups]
+      responses:
+        "204":
+          description: Group removed
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: remove_group
+      security:
+        - bearerAuth: []
+  /permissions:
+    get:
+      operationId: getPermissions
+      tags: [Permissions]
+      responses:
+        "200":
+          description: Permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: get_permissions
+      security:
+        - bearerAuth: []
+    post:
+      operationId: addPermission
+      tags: [Permissions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Permission"
+      responses:
+        "201":
+          description: Permission created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: add_permission
+      x-alpha-request-factory: true
+      security:
+        - bearerAuth: []
+  /permissions/{permission_id}:
+    parameters:
+      - $ref: "#/components/parameters/permission_id"
+    get:
+      operationId: getPermission
+      tags: [Permissions]
+      responses:
+        "200":
+          description: Permission
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: get_permission
+      security:
+        - bearerAuth: []
+    put:
+      operationId: updatePermission
+      tags: [Permissions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Permission"
+      responses:
+        "200":
+          description: Permission updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: update_permission
+      x-alpha-request-factory: true
+      security:
+        - bearerAuth: []
+    delete:
+      operationId: removePermission
+      tags: [Permissions]
+      responses:
+        "204":
+          description: Permission removed
+      x-alpha-service-name: user_lifecycle_management
+      x-alpha-service-method: remove_permission
+      security:
+        - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: "bearer"
+      bearerFormat: JWT
+  parameters:
+    user_id:
+      name: user_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    group_id:
+      name: group_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    permission_id:
+      name: permission_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Credentials:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+    PasswordCredentialsUpdate:
+      type: object
+      required: [username, password, new_password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+          writeOnly: true
+        new_password:
+          type: string
+          format: password
+          writeOnly: true
+    User:
+      type: object
+      required: [username]
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+          writeOnly: true
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        display_name:
+          type: string
+        role:
+          type: string
+        is_active:
+          type: boolean
+        admin:
+          type: boolean
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/Group"
+        permissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Permission"
+    Group:
+      type: object
+      required: [name]
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+        description:
+          type: string
+        is_active:
+          type: boolean
+        permissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Permission"
+    Permission:
+      type: object
+      required: [name]
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+        description:
+          type: string
+    JsonPatch:
+      type: array
+      items:
+        type: object
+        required: [op, path]
+        properties:
+          op:
+            type: string
+            enum: [add, remove, replace, move, copy, test]
+          path:
+            type: string
+          from:
+            type: string
+          value: {}
+    Response:
+      type: object
+      properties:
+        detail:
+          type: string
+        status:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+        data: {}

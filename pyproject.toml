@@ -1,0 +1,34 @@
+[project]
+name = "gatekeeper"
+version = "0.1.0"
+description = "Authentication and authorization service"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "alpha-python[ldap]>=0.8.5",
+    "dependency-injector[yaml]>=4.42.0,<5.0.0,!=4.48.3",
+    "SQLAlchemy>=2.0.44",
+]
+
+[project.optional-dependencies]
+api-generator = [
+    "alpha-python[api-generator]>=0.8.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.1",
+]
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

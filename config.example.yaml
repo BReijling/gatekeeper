@@ -1,0 +1,45 @@
+authentication:
+  identity_provider: static
+  use_cookies: true
+  merge_with_database_users: false
+  merge_with_database_groups: false
+jwt:
+  secret: ""
+  lifetime_seconds: 900
+  issuer: https://example.invalid
+database:
+  url: sqlite:///gatekeeper.db
+providers:
+  static:
+    users: []
+  ldap:
+    server_url: ldap.example.invalid
+    server_port: 636
+    use_tls: true
+    bind_dn: ""
+    bind_password: ""
+    search_base: ou=users,dc=example,dc=invalid
+    search_filter_key: uid
+    auto_connect: true
+  ad:
+    server_url: ad.example.invalid
+    server_port: 636
+    use_tls: true
+    bind_dn: ""
+    bind_password: ""
+    search_base: CN=users,DC=example,DC=invalid
+    search_filter_key: sAMAccountName
+    auto_connect: true
+  oidc:
+    token_url: https://identity.example.invalid/token
+    userinfo_url: https://identity.example.invalid/userinfo
+    introspection_url: https://identity.example.invalid/introspect
+    client_id: ""
+    client_secret: ""
+    verify_tls: true
+  keycloak:
+    base_url: https://identity.example.invalid
+    realm: example
+    client_id: ""
+    client_secret: ""
+    verify_tls: true
